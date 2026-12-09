@@ -1,0 +1,27 @@
+# Heavy raw browser captures & local skill/export folders (not needed on GitHub Pages)
+/assets/raw/
+/.agents/
+/exports/
+/scratch/
+*.log
+
+# Root-only reference images & working notes (keep all copies inside /assets/)
+/bg.png
+/bg_cv_linkedin_portfolio.webp
+/cv.png
+/emsi.png
+/linkedin.png
+/linkedin.webp
+/linkedin_plans.png
+/portfolio.png
+/portfolio.webp
+/note_example.png
+/linkedin_tip*.png
+/post_tip*.png
+/Plan.md
+/additional_sources.md
+/skills-lock.json
+/data.png
+/google-dork-result.png
+/linkedin-dork-result.png
+/prompt-ia-jobs.png
