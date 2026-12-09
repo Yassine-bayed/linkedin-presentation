@@ -85,6 +85,8 @@ html, body {
   color: var(--li-text);
   -webkit-font-smoothing: antialiased;
   user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 code { font-family: var(--font-mono); }

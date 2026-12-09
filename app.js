@@ -685,65 +685,65 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. Touch-Only Navigation for Phones/Tablets (Zero Visuals, Zero Desktop Impact)
-        - Tap right side (>= 35% width) or Swipe Left  -> Next slide / next A/B step
-        - Tap left side  (<  35% width) or Swipe Right -> Previous slide / prev A/B step
+     8. Touch-Only Navigation for Real Phones/Tablets (Zero Desktop Impact)
+        - Uses Pointer Events filtered strictly to pointerType === "touch"
+        - Tap right side (>= 35% width) or Swipe Left  -> Next slide / A/B step
+        - Tap left side  (<  35% width) or Swipe Right -> Previous slide / A/B step
      ------------------------------------------------------------------------ */
   let touchStartX = 0;
   let touchStartY = 0;
   let touchStartTime = 0;
+  let activeTouchId = null;
 
-  document.addEventListener(
-    "touchstart",
-    (e) => {
-      if (e.touches.length !== 1) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      touchStartTime = Date.now();
-    },
-    { passive: true }
-  );
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    if (activeTouchId !== null) return;
+    activeTouchId = e.pointerId;
+    touchStartX = e.clientX;
+    touchStartY = e.clientY;
+    touchStartTime = Date.now();
+  });
 
-  document.addEventListener(
-    "touchend",
-    (e) => {
-      if (e.changedTouches.length !== 1) return;
+  document.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch") return;
+    if (e.pointerId !== activeTouchId) return;
+    activeTouchId = null;
 
-      // Never intercept taps on interactive Slide 7 buttons
-      if (e.target && e.target.closest("button, .ab-option, .ab-apply-btn, .ab-next-btn")) {
-        return;
+    if (e.target && e.target.closest("button, .ab-option, .ab-apply-btn, .ab-next-btn")) {
+      return;
+    }
+
+    const dx = e.clientX - touchStartX;
+    const dy = e.clientY - touchStartY;
+    const elapsed = Date.now() - touchStartTime;
+    const isSlide7 = currentSlideIdx === 6;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+
+    // 1) Horizontal swipe (> 40px)
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2 && elapsed < 800) {
+      if (dx < 0) {
+        if (isSlide7) advanceAbForward();
+        else goToSlide(currentSlideIdx + 1, "forward");
+      } else {
+        if (isSlide7) stepAbBackward();
+        else goToSlide(currentSlideIdx - 1, "backward");
       }
+      return;
+    }
 
-      const endX = e.changedTouches[0].clientX;
-      const endY = e.changedTouches[0].clientY;
-      const dx = endX - touchStartX;
-      const dy = endY - touchStartY;
-      const elapsed = Date.now() - touchStartTime;
-      const isSlide7 = currentSlideIdx === 6;
-
-      // 1) Horizontal swipe (> 45px)
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && elapsed < 700) {
-        if (dx < 0) {
-          if (isSlide7) advanceAbForward();
-          else goToSlide(currentSlideIdx + 1, "forward");
-        } else {
-          if (isSlide7) stepAbBackward();
-          else goToSlide(currentSlideIdx - 1, "backward");
-        }
-        return;
+    // 2) Clean tap (< 24px movement): left 35% = Previous, right 65% = Next
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24 && elapsed < 600) {
+      if (e.clientX < vw * 0.35) {
+        if (isSlide7) stepAbBackward();
+        else goToSlide(currentSlideIdx - 1, "backward");
+      } else {
+        if (isSlide7) advanceAbForward();
+        else goToSlide(currentSlideIdx + 1, "forward");
       }
+    }
+  });
 
-      // 2) Clean tap (< 18px movement): left 35% = Previous, right 65% = Next
-      if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && elapsed < 450) {
-        if (endX < window.innerWidth * 0.35) {
-          if (isSlide7) stepAbBackward();
-          else goToSlide(currentSlideIdx - 1, "backward");
-        } else {
-          if (isSlide7) advanceAbForward();
-          else goToSlide(currentSlideIdx + 1, "forward");
-        }
-      }
-    },
-    { passive: true }
-  );
+  document.addEventListener("pointercancel", (e) => {
+    if (e.pointerId === activeTouchId) activeTouchId = null;
+  });
 })();
